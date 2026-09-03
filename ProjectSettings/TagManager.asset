@@ -51,6 +51,9 @@ TagManager:
   - name: Gun
     uniqueID: 170577093
     locked: 0
+  - name: HPBar
+    uniqueID: 3374977399
+    locked: 0
   m_RenderingLayers:
   - Default
   m_MigratedRenderPipelines: []
