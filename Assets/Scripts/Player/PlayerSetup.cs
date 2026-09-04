@@ -9,6 +9,11 @@ public class PlayerSetup : MonoBehaviour
     [SerializeField] private GameObject gunObject;
     [SerializeField] private PlayerHealth playerHealth;
 
+    // Thêm biến để kéo UI Text hiển thị tên vào (Gắn trên đầu player)
+    [SerializeField] private Text nicknameText;
+
+    public string nickname;
+
     private PhotonView pv;
 
     void Awake()
@@ -27,6 +32,19 @@ public class PlayerSetup : MonoBehaviour
 
         SetupPlayerHealth();
 
+        // Lấy NickName từ Photon Network dựa vào người sở hữu (Owner) của PhotonView này
+        if (pv != null && pv.Owner != null)
+        {
+            nickname = pv.Owner.NickName;
+        }
+
+        // Hiển thị tên lên UI
+        if (nicknameText != null)
+        {
+            // Nếu tên trống, có thể gán tạm một tên mặc định
+            nicknameText.text = string.IsNullOrEmpty(nickname) ? "Player " + pv.OwnerActorNr : nickname;
+        }
+
         if (isLocal)
         {
             if (movement != null) movement.enabled = true;
@@ -40,11 +58,17 @@ public class PlayerSetup : MonoBehaviour
                 var cf = cam.GetComponent<CameraFollow>();
                 if (cf != null) cf.target = transform;
             }
+
+            // (Tùy chọn) Có thể đổi màu tên của chính mình để dễ phân biệt
+            if (nicknameText != null) nicknameText.color = Color.green;
         }
         else
         {
             if (gunObject != null) gunObject.SetActive(true);
             if (playerHealth != null) playerHealth.enabled = false;
+
+            // (Tùy chọn) Màu tên của người chơi khác
+            if (nicknameText != null) nicknameText.color = Color.red;
         }
     }
 
@@ -100,6 +124,15 @@ public class PlayerSetup : MonoBehaviour
         else
         {
             playerHealth.SetHpFill(hpFill);
+        }
+    }
+
+    public void SetNickName(string _name)
+    {
+        nickname = _name;
+        if (nicknameText != null)
+        {
+            nicknameText.text = nickname;
         }
     }
 }
